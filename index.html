@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marginalia - AI study assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN / SIGN UP ============ -->
+<main id="auth-view" class="auth">
+  <section class="auth-art" aria-hidden="true">
+    <div class="brand brand-lg"><span class="mark">Marginalia</span></div>
+    <p class="auth-tag">Upload your notes. Ask them anything. Drill what matters.</p>
+    <div class="deck">
+      <div class="deck-card deck-back"></div>
+      <div class="deck-card deck-mid"></div>
+      <div class="deck-card deck-front">
+        <small>Question</small>
+        <p>Why does a retriever fetch chunks before the model answers?</p>
+        <small class="deck-a">Answer</small>
+        <p class="deck-ans">So the answer is grounded in your own pages, not in guesses.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="auth-form-wrap">
+    <div class="auth-box">
+      <div class="tabs" role="tablist">
+        <button id="tab-login" class="tab active" role="tab" aria-selected="true">Log in</button>
+        <button id="tab-signup" class="tab" role="tab" aria-selected="false">Create account</button>
+      </div>
+
+      <form id="auth-form" novalidate>
+        <label id="name-field" hidden>Name
+          <input id="name" type="text" autocomplete="name" placeholder="Your name">
+        </label>
+        <label>Email
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </label>
+        <label>Password
+          <input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters" required>
+        </label>
+        <p id="auth-error" class="error" role="alert" hidden></p>
+        <button id="auth-submit" class="btn btn-primary" type="submit">Log in</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- ============ APP ============ -->
+<div id="app-view" class="app" hidden>
+  <header class="topbar">
+    <div class="brand"><span class="mark">Marginalia</span></div>
+    <div class="topbar-right">
+      <span id="user-name" class="user-name"></span>
+      <button id="logout" class="btn btn-ghost">Log out</button>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <label class="upload" id="dropzone">
+      <input id="file-input" type="file" accept="application/pdf" hidden>
+      <strong>Upload a PDF</strong>
+      <span>Drop a file here or click to choose one (up to 25 MB)</span>
+    </label>
+    <p id="upload-status" class="status" role="status" hidden></p>
+    <h2 class="side-title">Your documents</h2>
+    <ul id="doc-list" class="doc-list"></ul>
+    <p id="doc-empty" class="muted">No documents yet. Upload a PDF to start studying.</p>
+  </aside>
+
+  <main class="workspace">
+    <div id="no-doc" class="placeholder">
+      <h1>Pick a document</h1>
+      <p>Choose a PDF from the list, or upload a new one. Then ask questions or turn it into flashcards.</p>
+    </div>
+
+    <div id="doc-view" hidden>
+      <div class="doc-head">
+        <div>
+          <h1 id="doc-title"></h1>
+          <p id="doc-meta" class="muted"></p>
+        </div>
+        <div class="tabs small" role="tablist">
+          <button id="tab-ask" class="tab active" role="tab" aria-selected="true">Ask questions</button>
+          <button id="tab-cards" class="tab" role="tab" aria-selected="false">Flashcards</button>
+        </div>
+      </div>
+
+      <!-- Ask -->
+      <section id="panel-ask">
+        <div id="chat" class="chat">
+          <p class="muted chat-empty">Ask something about this PDF, for example: "Summarise chapter 2" or "What is the difference between X and Y?"</p>
+        </div>
+        <form id="ask-form" class="ask-form">
+          <textarea id="question" rows="2" placeholder="Type your question..." required></textarea>
+          <button id="ask-btn" class="btn btn-primary" type="submit">Ask</button>
+        </form>
+      </section>
+
+      <!-- Flashcards -->
+      <section id="panel-cards" hidden>
+        <div class="cards-toolbar">
+          <label class="inline">Number of cards
+            <select id="card-count">
+              <option>8</option><option selected>12</option><option>20</option><option>30</option>
+            </select>
+          </label>
+          <button id="gen-cards" class="btn btn-primary">Generate flashcards</button>
+        </div>
+        <p id="cards-status" class="status" role="status" hidden></p>
+
+        <div id="cards-empty" class="muted">No flashcards yet. Generate a set from this PDF.</div>
+
+        <div id="study" hidden>
+          <div class="progress-row">
+            <span id="card-pos"></span>
+            <span id="card-known"></span>
+          </div>
+          <div class="progress"><i id="progress-bar"></i></div>
+
+          <button id="flashcard" class="flashcard" aria-label="Flashcard. Press to flip.">
+            <div class="flip">
+              <div class="face front">
+                <small>Question</small>
+                <p id="card-q"></p>
+                <span class="hint">Press to see the answer</span>
+              </div>
+              <div class="face back">
+                <small>Answer</small>
+                <p id="card-a"></p>
+              </div>
+            </div>
+          </button>
+
+          <div class="card-actions">
+            <button id="prev" class="btn btn-ghost">Previous</button>
+            <button id="again" class="btn btn-ghost">Review again</button>
+            <button id="known" class="btn btn-primary">I know this</button>
+            <button id="next" class="btn btn-ghost">Next</button>
+          </div>
+          <div class="card-actions">
+            <button id="shuffle" class="btn btn-link">Shuffle</button>
+            <button id="reset-known" class="btn btn-link">Reset progress</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
